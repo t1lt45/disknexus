@@ -1,0 +1,1004 @@
+# Regras do Windows. O formato está explicado no CONTRIBUTING.md.
+#
+# Marcadores: {Drive} (raiz do disco analisado), {SystemDrive}, {Windows},
+# {ProgramFiles}, {ProgramFilesX86}, {ProgramData}, {UsersDir} e {Home}
+# (todos os perfis em C:\Users). Use / como separador; * vale qualquer nome.
+
+# ── Pastas que só agrupam outras: o relatório abre e mostra o que tem dentro ──
+
+- id: win-agrupadoras
+  container: true
+  paths:
+    - "{ProgramFiles}"
+    - "{ProgramFilesX86}"
+    - "{ProgramFiles}/Common Files"
+    - "{ProgramFilesX86}/Common Files"
+    - "{ProgramFilesX86}/Microsoft"
+    - "{ProgramFiles}/Google"
+    - "{ProgramFilesX86}/Google"
+    - "{ProgramData}"
+    - "{ProgramData}/Microsoft"
+    - "{ProgramData}/Microsoft/Windows"
+    - "{UsersDir}"
+    - "{Home}"
+    - "{Home}/AppData"
+    - "{Home}/AppData/Local"
+    - "{Home}/AppData/LocalLow"
+    - "{Home}/AppData/Roaming"
+    - "{Home}/AppData/Local/Programs"
+    - "{Home}/AppData/Local/Packages"
+    - "{Home}/AppData/Local/Microsoft"
+    - "{Home}/AppData/Local/Microsoft/Windows"
+    - "{Home}/AppData/Roaming/Microsoft"
+    - "{Home}/AppData/Local/Google"
+    - "{Home}/AppData/Local/NVIDIA"
+    - "{Home}/AppData/Local/AMD"
+
+# ── Sistema ──
+
+- id: windows
+  name: Windows (pasta do sistema)
+  category: sistema
+  paths: ["{Windows}"]
+  advice:
+    - risk: evite
+      text: >-
+        Não apague nada dentro desta pasta manualmente; isso pode impedir o Windows
+        de iniciar. Use as orientações específicas (Windows Update, WinSxS,
+        temporários) que aparecem nesta lista.
+
+- id: windows-winsxs
+  name: Repositório de componentes (WinSxS)
+  category: sistema
+  paths: ["{Windows}/WinSxS"]
+  advice:
+    - risk: baixo
+      text: >-
+        No Terminal como administrador, rode
+        DISM /Online /Cleanup-Image /StartComponentCleanup. Remove versões antigas de
+        componentes já substituídas por atualizações. Parte do tamanho mostrado são
+        links para arquivos do System32, então o ganho real costuma ser menor.
+
+- id: windows-update-cache
+  name: Downloads do Windows Update
+  category: cache
+  paths: ["{Windows}/SoftwareDistribution/Download"]
+  advice:
+    - risk: seguro
+      text: >-
+        Configurações → Sistema → Armazenamento → Arquivos temporários: marque
+        "Limpeza do Windows Update" e clique em Remover arquivos.
+
+- id: windows-delivery-optimization
+  name: Otimização de Entrega (Windows Update)
+  category: cache
+  paths: ["{Windows}/ServiceProfiles/NetworkService/AppData/Local/Microsoft/Windows/DeliveryOptimization"]
+  advice:
+    - risk: seguro
+      text: >-
+        Configurações → Sistema → Armazenamento → Arquivos temporários: marque
+        "Arquivos de Otimização de Entrega".
+
+- id: windows-temp
+  name: Temporários do Windows
+  category: cache
+  paths: ["{Windows}/Temp"]
+  advice:
+    - risk: seguro
+      text: >-
+        Configurações → Sistema → Armazenamento → Arquivos temporários: marque
+        "Arquivos temporários". Arquivos em uso são pulados.
+
+- id: windows-installer
+  name: Cache do Windows Installer
+  category: sistema
+  paths: ["{Windows}/Installer"]
+  advice:
+    - risk: evite
+      text: >-
+        O Windows usa estes arquivos para reparar, atualizar e desinstalar programas.
+        Apagar à mão impede desinstalações e atualizações futuras.
+
+- id: windows-driverstore
+  name: Repositório de drivers (DriverStore)
+  category: drivers
+  paths: ["{Windows}/System32/DriverStore"]
+  advice:
+    - risk: baixo
+      text: >-
+        Limpeza de Disco (cleanmgr) → Limpar arquivos do sistema → marque "Pacotes de
+        Driver de Dispositivo". Remove só versões antigas de drivers já substituídas.
+
+- id: windows-memory-dumps
+  name: Despejos de memória (relatórios de travamento)
+  category: logs
+  paths:
+    - "{Windows}/MEMORY.DMP"
+    - "{Windows}/Minidump"
+    - "{Windows}/LiveKernelReports"
+  advice:
+    - risk: seguro
+      text: >-
+        Limpeza de Disco (cleanmgr) → Limpar arquivos do sistema → marque "Arquivos de
+        despejo de memória de erro do sistema". Só servem para investigar travamentos
+        que já aconteceram.
+
+- id: windows-error-reports
+  name: Relatórios de erros do Windows
+  category: logs
+  paths:
+    - "{ProgramData}/Microsoft/Windows/WER"
+    - "{Home}/AppData/Local/Microsoft/Windows/WER"
+  advice:
+    - risk: seguro
+      text: >-
+        Configurações → Sistema → Armazenamento → Arquivos temporários: marque
+        "Relatórios de erros do Windows e comentários".
+
+- id: windows-old
+  name: Instalação anterior do Windows (Windows.old)
+  category: sistema
+  paths: ["{SystemDrive}/Windows.old"]
+  advice:
+    - risk: baixo
+      text: >-
+        Configurações → Sistema → Armazenamento → Arquivos temporários: marque
+        "Instalações anteriores do Windows". Você perde a opção de voltar para a
+        versão anterior.
+
+- id: windows-upgrade-leftovers
+  name: Sobras de atualizações do Windows
+  category: cache
+  paths:
+    - "{SystemDrive}/$WINDOWS.~BT"
+    - "{SystemDrive}/$WINDOWS.~WS"
+    - "{SystemDrive}/$WinREAgent"
+    - "{SystemDrive}/ESD"
+  advice:
+    - risk: seguro
+      text: >-
+        Configurações → Sistema → Armazenamento → Arquivos temporários: marque
+        "Arquivos temporários de instalação do Windows" e "Arquivos de log de
+        atualização do Windows".
+
+- id: windows-pagefile
+  name: Memória virtual (pagefile.sys)
+  category: sistema
+  paths: ["{Drive}/pagefile.sys", "{SystemDrive}/pagefile.sys"]
+  advice:
+    - risk: evite
+      text: >-
+        Deixe o Windows gerenciar o tamanho. Reduzir ou desligar pode causar
+        travamentos quando a memória RAM enche.
+
+- id: windows-hiberfil
+  name: Arquivo de hibernação (hiberfil.sys)
+  category: sistema
+  paths: ["{SystemDrive}/hiberfil.sys"]
+  advice:
+    - risk: baixo
+      text: >-
+        No Terminal como administrador, rode powercfg /h off. Você perde a hibernação
+        e a Inicialização Rápida do Windows. Para reativar: powercfg /h on.
+
+- id: windows-swapfile
+  name: Arquivo de troca de apps (swapfile.sys)
+  category: sistema
+  paths: ["{SystemDrive}/swapfile.sys"]
+
+- id: windows-recovery
+  name: Partição e arquivos de recuperação
+  category: sistema
+  paths: ["{SystemDrive}/Recovery"]
+  advice:
+    - risk: evite
+      text: Necessários para restaurar o Windows quando ele não inicia.
+
+- id: windows-restore-points
+  name: Pontos de restauração (System Volume Information)
+  category: sistema
+  paths: ["{Drive}/System Volume Information"]
+  advice:
+    - risk: medio
+      text: >-
+        Painel Proteção do Sistema (Win+R → sysdm.cpl → Proteção do Sistema →
+        Configurar): reduza o uso máximo ou exclua os pontos antigos. Você perde a
+        chance de voltar o sistema para esses pontos.
+
+- id: windows-recycle-bin
+  name: Lixeira
+  category: lixeira
+  paths: ["{Drive}/$Recycle.Bin"]
+  advice:
+    - risk: medio
+      text: >-
+        Confira o conteúdo da Lixeira e esvazie (botão direito no ícone → Esvaziar
+        Lixeira). Depois disso os arquivos não podem mais ser recuperados.
+
+- id: windows-store-apps
+  name: Aplicativos da Microsoft Store
+  category: aplicativos
+  paths: ["{ProgramFiles}/WindowsApps"]
+  advice:
+    - risk: baixo
+      text: >-
+        Configurações → Aplicativos → Aplicativos instalados: desinstale o que não
+        usa, ou use "Mover" para levar o aplicativo para outro disco.
+
+- id: windows-defender
+  name: Microsoft Defender
+  category: sistema
+  paths: ["{ProgramData}/Microsoft/Windows Defender"]
+
+- id: windows-search-index
+  name: Índice de pesquisa do Windows
+  category: cache
+  paths: ["{ProgramData}/Microsoft/Search"]
+  advice:
+    - risk: baixo
+      text: >-
+        Opções de Indexação (pesquise no menu Iniciar) → Avançado → Recriar, ou
+        tire da indexação as pastas grandes que você não pesquisa.
+
+- id: windows-package-cache
+  name: Cache de instaladores (Package Cache)
+  category: sistema
+  paths: ["{ProgramData}/Package Cache"]
+  advice:
+    - risk: evite
+      text: >-
+        Visual Studio, .NET e outros programas usam estes arquivos para reparar e
+        desinstalar. Não apague à mão.
+
+- id: user-temp
+  name: Temporários do usuário
+  category: cache
+  paths: ["{Home}/AppData/Local/Temp"]
+  advice:
+    - risk: seguro
+      text: >-
+        Configurações → Sistema → Armazenamento → Arquivos temporários: marque
+        "Arquivos temporários". Feche os programas antes; arquivos em uso são pulados.
+
+- id: user-crashdumps
+  name: Relatórios de travamento de programas
+  category: logs
+  paths: ["{Home}/AppData/Local/CrashDumps"]
+  advice:
+    - risk: seguro
+      text: Pode apagar o conteúdo; só servem para investigar travamentos antigos.
+
+- id: directx-shader-cache
+  name: Cache de shaders do DirectX
+  category: cache
+  paths: ["{Home}/AppData/Local/D3DSCache"]
+  advice:
+    - risk: seguro
+      text: >-
+        Configurações → Sistema → Armazenamento → Arquivos temporários: marque
+        "Cache de sombreador DirectX". É recriado sozinho.
+
+- id: explorer-thumbnails
+  name: Miniaturas do Explorador de Arquivos
+  category: cache
+  paths: ["{Home}/AppData/Local/Microsoft/Windows/Explorer"]
+  advice:
+    - risk: seguro
+      text: >-
+        Configurações → Sistema → Armazenamento → Arquivos temporários: marque
+        "Miniaturas". São recriadas quando você abre as pastas.
+
+- id: internet-cache
+  name: Cache de internet do Windows
+  category: cache
+  paths: ["{Home}/AppData/Local/Microsoft/Windows/INetCache"]
+  advice:
+    - risk: seguro
+      text: >-
+        Configurações → Sistema → Armazenamento → Arquivos temporários: marque
+        "Arquivos de Internet Temporários".
+
+# ── Drivers e hardware ──
+
+- id: nvidia
+  name: NVIDIA (drivers e NVIDIA App)
+  category: drivers
+  paths:
+    - "{ProgramFiles}/NVIDIA Corporation"
+    - "{ProgramFilesX86}/NVIDIA Corporation"
+    - "{ProgramData}/NVIDIA Corporation"
+    - "{ProgramData}/NVIDIA"
+
+- id: nvidia-downloads
+  name: Instaladores de driver baixados (NVIDIA)
+  category: cache
+  paths:
+    - "{ProgramData}/NVIDIA Corporation/NVIDIA App/UpdateFramework"
+    - "{ProgramData}/NVIDIA Corporation/Downloader"
+  advice:
+    - risk: baixo
+      text: >-
+        Pacotes de driver já baixados. Com o NVIDIA App fechado, apagar o conteúdo
+        libera o espaço (precisa de administrador); o aplicativo baixa de novo
+        quando houver atualização.
+
+- id: nvidia-shader-cache
+  name: Cache de shaders (NVIDIA)
+  category: cache
+  paths:
+    - "{Home}/AppData/Local/NVIDIA/DXCache"
+    - "{Home}/AppData/Local/NVIDIA/GLCache"
+    - "{Home}/AppData/LocalLow/NVIDIA/PerDriverVersion"
+  advice:
+    - risk: seguro
+      text: >-
+        Com os jogos fechados, apague o conteúdo destas pastas. O cache é recriado
+        sozinho; os primeiros carregamentos podem engasgar um pouco.
+
+- id: amd
+  name: AMD (drivers e software)
+  category: drivers
+  paths: ["{ProgramFiles}/AMD"]
+
+- id: amd-installers
+  name: Instaladores de driver extraídos (AMD)
+  category: cache
+  paths: ["{SystemDrive}/AMD"]
+  advice:
+    - risk: seguro
+      text: >-
+        Arquivos que o instalador do driver AMD extraiu e não usa mais. Pode apagar
+        a pasta inteira.
+
+- id: amd-shader-cache
+  name: Cache de shaders (AMD)
+  category: cache
+  paths:
+    - "{Home}/AppData/Local/AMD/DxCache"
+    - "{Home}/AppData/Local/AMD/DxcCache"
+    - "{Home}/AppData/Local/AMD/GLCache"
+    - "{Home}/AppData/Local/AMD/VkCache"
+  advice:
+    - risk: seguro
+      text: >-
+        AMD Software → Configurações → Gráficos → Avançado → Redefinir cache de
+        shader. É recriado sozinho.
+
+- id: intel-shader-cache
+  name: Cache de shaders (Intel)
+  category: cache
+  paths: ["{Home}/AppData/LocalLow/Intel/ShaderCache"]
+  advice:
+    - risk: seguro
+      text: Com os jogos fechados, apague o conteúdo; é recriado sozinho.
+
+# ── Jogos ──
+
+- id: steam
+  name: Steam
+  category: jogos
+  paths:
+    - "{ProgramFilesX86}/Steam"
+    - "{ProgramFiles}/Steam"
+    - "{Drive}/SteamLibrary"
+    - "{Drive}/Steam"
+  details: ["steamapps/common/*", "steamapps/workshop"]
+  advice:
+    - risk: baixo
+      text: >-
+        Para liberar o disco sem perder jogos: Steam → Configurações →
+        Armazenamento → adicione uma biblioteca em outro disco, selecione os jogos
+        e use Mover.
+    - risk: medio
+      text: >-
+        Desinstale os jogos que não joga (Biblioteca → botão direito → Gerenciar →
+        Desinstalar). Saves na Steam Cloud continuam guardados; mods e saves locais
+        podem se perder.
+
+- id: steam-workshop
+  name: Workshop da Steam (mods e mapas)
+  category: jogos
+  paths:
+    - "{ProgramFilesX86}/Steam/steamapps/workshop"
+    - "{ProgramFiles}/Steam/steamapps/workshop"
+    - "{Drive}/SteamLibrary/steamapps/workshop"
+    - "{Drive}/Steam/steamapps/workshop"
+  advice:
+    - risk: baixo
+      text: >-
+        Cancele a inscrição, na página do Workshop de cada jogo, nos itens que você não
+        usa; a Steam apaga os arquivos.
+
+- id: steam-shadercache
+  name: Cache de shaders dos jogos (Steam)
+  category: cache
+  paths:
+    - "{ProgramFilesX86}/Steam/steamapps/shadercache"
+    - "{Drive}/SteamLibrary/steamapps/shadercache"
+  advice:
+    - risk: seguro
+      text: >-
+        Com a Steam fechada, apague o conteúdo. É recriado ao abrir cada jogo; o
+        primeiro carregamento pode demorar mais.
+
+- id: steam-webcache
+  name: Cache do navegador da Steam
+  category: cache
+  paths: ["{Home}/AppData/Local/Steam/htmlcache"]
+  advice:
+    - risk: seguro
+      text: Steam → Configurações → Navegador da Web → Apagar dados do navegador.
+
+- id: riot
+  name: Riot Games
+  category: jogos
+  paths: ["{Drive}/Riot Games", "{ProgramData}/Riot Games", "{ProgramFiles}/Riot Vanguard"]
+  advice:
+    - risk: medio
+      text: >-
+        Desinstale os jogos que não joga em Configurações → Aplicativos →
+        Aplicativos instalados. A Riot não move jogos de disco: para trocar,
+        desinstale e reinstale escolhendo o outro disco.
+
+- id: epic-games
+  name: Epic Games
+  category: jogos
+  paths: ["{ProgramFiles}/Epic Games", "{Drive}/Epic Games"]
+  advice:
+    - risk: medio
+      text: >-
+        Desinstale os jogos que não joga pelo Epic Games Launcher (Biblioteca → … →
+        Gerenciar → Desinstalar).
+
+- id: ea-games
+  name: EA (jogos e app)
+  category: jogos
+  paths: ["{ProgramFiles}/EA Games", "{ProgramFiles}/Electronic Arts", "{ProgramFiles}/EA"]
+
+- id: ubisoft
+  name: Ubisoft Connect
+  category: jogos
+  paths: ["{ProgramFilesX86}/Ubisoft"]
+
+- id: battlenet
+  name: Battle.net
+  category: jogos
+  paths: ["{ProgramFilesX86}/Battle.net", "{ProgramData}/Battle.net"]
+
+- id: xbox-games
+  name: Jogos do Xbox / Game Pass
+  category: jogos
+  paths: ["{Drive}/XboxGames"]
+  advice:
+    - risk: baixo
+      text: >-
+        App Xbox → biblioteca → botão direito no jogo → Gerenciar → Arquivos →
+        Mover, para levar o jogo a outro disco.
+
+- id: gog
+  name: GOG
+  category: jogos
+  paths: ["{ProgramFilesX86}/GOG Galaxy", "{Drive}/GOG Games"]
+
+- id: rockstar
+  name: Rockstar Games
+  category: jogos
+  paths: ["{ProgramFiles}/Rockstar Games"]
+
+# ── Navegadores ──
+
+- id: chrome
+  name: Google Chrome
+  category: navegadores
+  paths:
+    - "{ProgramFiles}/Google/Chrome"
+    - "{ProgramFilesX86}/Google/Chrome"
+    - "{Home}/AppData/Local/Google/Chrome"
+  details: ["User Data/*"]
+
+- id: chrome-cache
+  name: Cache do Chrome
+  category: cache
+  paths:
+    - "{Home}/AppData/Local/Google/Chrome/User Data/*/Cache"
+    - "{Home}/AppData/Local/Google/Chrome/User Data/*/Code Cache"
+  advice:
+    - risk: seguro
+      text: >-
+        No Chrome, Ctrl+Shift+Del → marque só "Imagens e arquivos armazenados em
+        cache" → Excluir dados. Logins e histórico continuam.
+
+- id: chrome-ai-model
+  name: Modelo de IA local do Chrome (Gemini Nano)
+  category: ia
+  paths: ["{Home}/AppData/Local/Google/Chrome/User Data/OptGuideOnDeviceModel"]
+  advice:
+    - risk: baixo
+      text: >-
+        Configurações do Chrome → Sistema → desative a IA no dispositivo. Só apagar a
+        pasta não adianta: o Chrome baixa o modelo de novo.
+
+- id: edge
+  name: Microsoft Edge
+  category: navegadores
+  paths:
+    - "{ProgramFilesX86}/Microsoft/Edge"
+    - "{ProgramFilesX86}/Microsoft/EdgeCore"
+    - "{ProgramFilesX86}/Microsoft/EdgeUpdate"
+    - "{Home}/AppData/Local/Microsoft/Edge"
+
+- id: edge-cache
+  name: Cache do Edge
+  category: cache
+  paths:
+    - "{Home}/AppData/Local/Microsoft/Edge/User Data/*/Cache"
+    - "{Home}/AppData/Local/Microsoft/Edge/User Data/*/Code Cache"
+  advice:
+    - risk: seguro
+      text: >-
+        No Edge, Ctrl+Shift+Del → marque só "Imagens e arquivos em cache" → Limpar
+        agora. Logins e histórico continuam.
+
+- id: edge-webview2
+  name: Microsoft Edge WebView2
+  category: aplicativos
+  paths: ["{ProgramFilesX86}/Microsoft/EdgeWebView"]
+  advice:
+    - risk: evite
+      text: >-
+        Componente usado por vários programas (Teams, Outlook novo, Widgets e outros).
+        Não desinstale.
+
+- id: copilot
+  name: Microsoft Copilot
+  category: aplicativos
+  paths:
+    - "{ProgramFilesX86}/Microsoft/Copilot"
+    - "{Home}/AppData/Local/Packages/Microsoft.Copilot_*"
+  advice:
+    - risk: baixo
+      text: Se não usa, desinstale em Configurações → Aplicativos → Aplicativos instalados.
+
+- id: firefox
+  name: Mozilla Firefox
+  category: navegadores
+  paths:
+    - "{ProgramFiles}/Mozilla Firefox"
+    - "{Home}/AppData/Roaming/Mozilla/Firefox"
+    - "{Home}/AppData/Local/Mozilla/Firefox"
+  details: ["Profiles/*/*"]
+
+- id: firefox-cache
+  name: Cache do Firefox
+  category: cache
+  paths: ["{Home}/AppData/Local/Mozilla/Firefox/Profiles/*/cache2"]
+  advice:
+    - risk: seguro
+      text: >-
+        Configurações → Privacidade e Segurança → Cookies e dados de sites → Limpar
+        dados → marque só "Conteúdo web em cache".
+
+- id: firefox-site-data
+  name: Dados guardados por sites (Firefox)
+  category: navegadores
+  paths: ["{Home}/AppData/Roaming/Mozilla/Firefox/Profiles/*/storage"]
+  advice:
+    - risk: medio
+      text: >-
+        Configurações → Privacidade e Segurança → Cookies e dados de sites →
+        Gerenciar dados: ordene por tamanho e remova os sites que não usa. Você sai
+        da conta nesses sites e perde os dados offline deles.
+
+- id: brave
+  name: Brave
+  category: navegadores
+  paths: ["{ProgramFiles}/BraveSoftware", "{Home}/AppData/Local/BraveSoftware"]
+
+- id: brave-cache
+  name: Cache do Brave
+  category: cache
+  paths:
+    - "{Home}/AppData/Local/BraveSoftware/Brave-Browser/User Data/*/Cache"
+    - "{Home}/AppData/Local/BraveSoftware/Brave-Browser/User Data/*/Code Cache"
+  advice:
+    - risk: seguro
+      text: >-
+        No Brave, Ctrl+Shift+Del → marque só "Imagens e arquivos armazenados em
+        cache" → Excluir dados. Logins e histórico continuam.
+
+- id: opera
+  name: Opera
+  category: navegadores
+  paths:
+    - "{Home}/AppData/Local/Programs/Opera"
+    - "{Home}/AppData/Local/Programs/Opera GX"
+    - "{Home}/AppData/Roaming/Opera Software"
+    - "{Home}/AppData/Local/Opera Software"
+
+- id: vivaldi
+  name: Vivaldi
+  category: navegadores
+  paths: ["{Home}/AppData/Local/Vivaldi"]
+
+# ── Comunicação ──
+
+- id: discord
+  name: Discord
+  category: comunicacao
+  paths: ["{Home}/AppData/Local/Discord", "{Home}/AppData/Roaming/discord"]
+
+- id: discord-cache
+  name: Cache do Discord
+  category: cache
+  paths:
+    - "{Home}/AppData/Roaming/discord/Cache"
+    - "{Home}/AppData/Roaming/discord/Code Cache"
+    - "{Home}/AppData/Roaming/discord/GPUCache"
+  advice:
+    - risk: seguro
+      text: >-
+        Com o Discord fechado (inclusive na bandeja), apague estas pastas. São
+        recriadas ao abrir.
+
+- id: teams
+  name: Microsoft Teams
+  category: comunicacao
+  paths:
+    - "{Home}/AppData/Local/Packages/MSTeams_*"
+    - "{Home}/AppData/Local/Microsoft/Teams"
+    - "{Home}/AppData/Roaming/Microsoft/Teams"
+  advice:
+    - risk: baixo
+      text: >-
+        Configurações → Aplicativos → Aplicativos instalados → Microsoft Teams → Opções
+        avançadas → Redefinir. Limpa o cache; você precisa entrar de novo.
+
+- id: slack
+  name: Slack
+  category: comunicacao
+  paths: ["{Home}/AppData/Local/slack", "{Home}/AppData/Roaming/Slack"]
+
+- id: whatsapp
+  name: WhatsApp
+  category: comunicacao
+  paths: ["{Home}/AppData/Local/Packages/5319275A.WhatsAppDesktop_*"]
+  advice:
+    - risk: alto
+      text: >-
+        A maior parte são fotos e vídeos das conversas. Revise e apague as mídias
+        grandes pelo próprio WhatsApp; o que for apagado aqui some deste computador.
+
+- id: telegram
+  name: Telegram
+  category: comunicacao
+  paths: ["{Home}/AppData/Roaming/Telegram Desktop"]
+  advice:
+    - risk: seguro
+      text: >-
+        Telegram → Configurações → Avançado → Gerenciar armazenamento local → Limpar
+        tudo. As conversas continuam na nuvem do Telegram.
+
+- id: zoom
+  name: Zoom
+  category: comunicacao
+  paths: ["{Home}/AppData/Roaming/Zoom"]
+
+- id: outlook-new
+  name: Outlook (novo)
+  category: comunicacao
+  paths: ["{Home}/AppData/Local/Microsoft/Olk"]
+
+- id: outlook-classic
+  name: Outlook clássico (e-mails guardados offline)
+  category: comunicacao
+  paths: ["{Home}/AppData/Local/Microsoft/Outlook"]
+  advice:
+    - risk: baixo
+      text: >-
+        Outlook → Arquivo → Configurações de Conta → sua conta → Alterar → reduza "E-mail
+        para manter offline". Os e-mails continuam no servidor.
+
+# ── Produtividade e outros aplicativos ──
+
+- id: notion
+  name: Notion
+  category: produtividade
+  paths:
+    - "{Home}/AppData/Roaming/Notion"
+    - "{Home}/AppData/Local/Programs/Notion"
+    - "{Home}/AppData/Local/Programs/notion-calendar-web"
+
+- id: obsidian
+  name: Obsidian
+  category: produtividade
+  paths: ["{Home}/AppData/Local/Programs/Obsidian", "{Home}/AppData/Roaming/obsidian"]
+
+- id: onlyoffice
+  name: ONLYOFFICE
+  category: produtividade
+  paths: ["{ProgramFiles}/ONLYOFFICE"]
+
+- id: microsoft-office
+  name: Microsoft Office
+  category: produtividade
+  paths: ["{ProgramFiles}/Microsoft Office", "{ProgramFilesX86}/Microsoft Office"]
+
+- id: onedrive-app
+  name: OneDrive (aplicativo)
+  category: nuvem
+  paths: ["{Home}/AppData/Local/Microsoft/OneDrive"]
+
+- id: spotify
+  name: Spotify
+  category: midia
+  paths:
+    - "{Home}/AppData/Local/Spotify"
+    - "{Home}/AppData/Roaming/Spotify"
+    - "{Home}/AppData/Local/Packages/SpotifyAB.SpotifyMusic_*"
+  advice:
+    - risk: seguro
+      text: >-
+        Spotify → Configurações → Armazenamento → Limpar cache. Músicas baixadas para
+        ouvir offline continuam.
+
+- id: anki
+  name: Anki
+  category: produtividade
+  paths: ["{Home}/AppData/Roaming/Anki2", "{Home}/AppData/Local/Programs/Anki"]
+
+- id: bitwarden
+  name: Bitwarden
+  category: aplicativos
+  paths: ["{Home}/AppData/Local/Programs/Bitwarden"]
+
+# ── Mídia e criação ──
+
+- id: davinci-resolve
+  name: DaVinci Resolve
+  category: midia
+  paths: ["{ProgramFiles}/Blackmagic Design", "{ProgramFilesX86}/Blackmagic Design", "{ProgramData}/Blackmagic Design"]
+
+- id: adobe
+  name: Adobe
+  category: midia
+  paths:
+    - "{ProgramFiles}/Adobe"
+    - "{ProgramFiles}/Common Files/Adobe"
+    - "{Home}/AppData/Roaming/Adobe"
+
+- id: adobe-media-cache
+  name: Cache de mídia da Adobe
+  category: cache
+  paths:
+    - "{Home}/AppData/Roaming/Adobe/Common/Media Cache Files"
+    - "{Home}/AppData/Roaming/Adobe/Common/Media Cache"
+  advice:
+    - risk: seguro
+      text: >-
+        Premiere ou After Effects → Preferências → Cache de mídia → Excluir arquivos de
+        cache. É recriado quando você abrir os projetos.
+
+- id: obs-studio
+  name: OBS Studio
+  category: midia
+  paths: ["{ProgramFiles}/obs-studio"]
+
+- id: fl-studio
+  name: FL Studio
+  category: midia
+  paths: ["{ProgramFiles}/Image-Line"]
+
+# ── Desenvolvimento ──
+
+- id: vscode
+  name: Visual Studio Code
+  category: desenvolvimento
+  paths:
+    - "{Home}/AppData/Local/Programs/Microsoft VS Code"
+    - "{ProgramFiles}/Microsoft VS Code"
+    - "{Home}/AppData/Roaming/Code"
+
+- id: visual-studio
+  name: Visual Studio
+  category: desenvolvimento
+  paths: ["{ProgramFiles}/Microsoft Visual Studio", "{ProgramFilesX86}/Microsoft Visual Studio"]
+  advice:
+    - risk: baixo
+      text: >-
+        Visual Studio Installer → Modificar: remova as cargas de trabalho e componentes
+        que você não usa.
+
+- id: windows-kits
+  name: Windows SDK (Windows Kits)
+  category: desenvolvimento
+  paths: ["{ProgramFilesX86}/Windows Kits"]
+
+- id: dotnet
+  name: .NET (SDKs e runtimes)
+  category: desenvolvimento
+  paths: ["{ProgramFiles}/dotnet"]
+  advice:
+    - risk: medio
+      text: >-
+        Versões antigas aparecem em Configurações → Aplicativos → Aplicativos
+        instalados. Antes de desinstalar, confira se algum programa ainda usa a
+        versão (dotnet --list-sdks e dotnet --list-runtimes mostram o que existe).
+
+- id: jetbrains
+  name: JetBrains (IDEs)
+  category: desenvolvimento
+  paths:
+    - "{ProgramFiles}/JetBrains"
+    - "{Home}/AppData/Local/JetBrains"
+    - "{Home}/AppData/Roaming/JetBrains"
+  advice:
+    - risk: baixo
+      text: >-
+        Em %LocalAppData%\JetBrains, pastas de versões antigas da IDE (por exemplo
+        IntelliJIdea2023.1) são caches que podem ser apagados.
+
+- id: android-sdk
+  name: Android SDK
+  category: desenvolvimento
+  paths: ["{Home}/AppData/Local/Android/Sdk"]
+  advice:
+    - risk: baixo
+      text: >-
+        Android Studio → SDK Manager: remova plataformas e imagens de sistema que não
+        usa.
+
+- id: npm-cache-windows
+  name: Cache do npm
+  category: cache
+  paths: ["{Home}/AppData/Local/npm-cache"]
+  advice:
+    - risk: seguro
+      text: Rode npm cache clean --force. Os pacotes são baixados de novo quando preciso.
+
+- id: pip-cache-windows
+  name: Cache do pip
+  category: cache
+  paths: ["{Home}/AppData/Local/pip/Cache"]
+  advice:
+    - risk: seguro
+      text: Rode pip cache purge.
+
+- id: go-build-cache-windows
+  name: Cache de compilação do Go
+  category: cache
+  paths: ["{Home}/AppData/Local/go-build"]
+  advice:
+    - risk: seguro
+      text: Rode go clean -cache. O próximo build fica um pouco mais lento.
+
+- id: yarn-cache-windows
+  name: Cache do Yarn
+  category: cache
+  paths: ["{Home}/AppData/Local/Yarn/Cache"]
+  advice:
+    - risk: seguro
+      text: Rode yarn cache clean.
+
+- id: git-windows
+  name: Git
+  category: desenvolvimento
+  paths: ["{ProgramFiles}/Git"]
+
+- id: python-windows
+  name: Python
+  category: desenvolvimento
+  paths: ["{Home}/AppData/Local/Programs/Python"]
+
+# ── Virtualização ──
+
+- id: docker-desktop
+  name: Docker Desktop
+  category: virtualizacao
+  paths:
+    - "{Home}/AppData/Local/Docker"
+    - "{ProgramData}/DockerDesktop"
+    - "{ProgramFiles}/Docker"
+  advice:
+    - risk: medio
+      text: >-
+        Veja o que ocupa espaço com docker system df. O comando docker system prune
+        apaga contêineres parados, redes e imagens sem uso; com --volumes apaga também
+        volumes, e os dados deles se perdem. O disco virtual (.vhdx) não encolhe
+        sozinho: depois use Docker Desktop → Troubleshoot → Clean / Purge data.
+
+- id: wsl
+  name: WSL (distribuições Linux)
+  category: virtualizacao
+  paths:
+    - "{Home}/AppData/Local/Packages/CanonicalGroupLimited.*"
+    - "{Home}/AppData/Local/wsl"
+  advice:
+    - risk: medio
+      text: >-
+        O disco virtual (ext4.vhdx) não encolhe sozinho quando você apaga arquivos
+        dentro do Linux. Rode wsl --shutdown e depois
+        wsl --manage <distro> --set-sparse true para ele devolver o espaço livre.
+        Distribuições que não usa: wsl --unregister <distro> (apaga tudo dela).
+
+- id: vmware
+  name: VMware
+  category: virtualizacao
+  paths: ["{ProgramFiles}/VMware", "{ProgramFilesX86}/VMware"]
+
+- id: hyper-v
+  name: Discos de máquinas virtuais (Hyper-V)
+  category: virtualizacao
+  paths: ["{ProgramData}/Microsoft/Windows/Virtual Hard Disks"]
+  advice:
+    - risk: alto
+      text: Apague só máquinas que você não usa, pelo Gerenciador do Hyper-V.
+
+- id: virtualbox-vms
+  name: Máquinas virtuais (VirtualBox)
+  category: virtualizacao
+  paths: ["{Home}/VirtualBox VMs"]
+  advice:
+    - risk: alto
+      text: >-
+        Remova as máquinas que não usa pelo VirtualBox (botão direito → Remover →
+        Excluir todos os arquivos).
+
+- id: vmware-vms
+  name: Máquinas virtuais (VMware)
+  category: virtualizacao
+  paths: ["{Home}/Documents/Virtual Machines"]
+  advice:
+    - risk: alto
+      text: Remova as máquinas que não usa pelo VMware (Gerenciar → Excluir do disco).
+
+# ── Arquivos pessoais ──
+
+- id: downloads
+  name: Downloads
+  category: usuario
+  paths: ["{Home}/Downloads"]
+  advice:
+    - risk: medio
+      text: >-
+        Costuma acumular instaladores e arquivos que você já usou. Ordene por tamanho
+        no Explorador e apague o que não precisa mais.
+
+- id: documents
+  name: Documentos
+  category: usuario
+  paths: ["{Home}/Documents"]
+
+- id: desktop
+  name: Área de Trabalho
+  category: usuario
+  paths: ["{Home}/Desktop"]
+
+- id: media-files
+  name: Fotos, vídeos e músicas
+  category: usuario
+  paths: ["{Home}/Pictures", "{Home}/Videos", "{Home}/Music"]
+  advice:
+    - risk: alto
+      text: >-
+        São arquivos pessoais. Se precisar de espaço, mova para outro disco ou para a
+        nuvem; não apague sem ter um backup.
+
+- id: onedrive
+  name: OneDrive
+  category: nuvem
+  paths: ["{Home}/OneDrive", "{Home}/OneDrive - *"]
+  advice:
+    - risk: baixo
+      text: >-
+        Botão direito nas pastas grandes do OneDrive → Liberar espaço. Os arquivos
+        ficam só na nuvem e são baixados quando você abrir (precisa de internet).
+
+- id: google-drive
+  name: Google Drive
+  category: nuvem
+  paths: ["{ProgramFiles}/Google/Drive File Stream", "{Home}/AppData/Local/Google/DriveFS"]
+
+- id: dropbox
+  name: Dropbox
+  category: nuvem
+  paths: ["{Home}/Dropbox"]

@@ -1,0 +1,160 @@
+# Regras que valem em todos os sistemas (Windows, Linux e macOS).
+# Ficam depois das regras de cada sistema: se as duas apontarem para a mesma
+# pasta, vale a do sistema. O formato está explicado no CONTRIBUTING.md.
+
+- id: home-cache
+  name: Cache de aplicativos (~/.cache)
+  category: cache
+  paths: ["{Home}/.cache"]
+  advice:
+    - risk: baixo
+      text: >-
+        Programas guardam aqui dados que podem ser baixados ou recriados. Veja as
+        maiores subpastas e apague, com os programas fechados, as de programas que
+        você não usa mais.
+
+- id: pip-cache
+  name: Cache do pip
+  category: cache
+  paths: ["{Home}/.cache/pip", "{Home}/Library/Caches/pip"]
+  advice:
+    - risk: seguro
+      text: Rode pip cache purge.
+
+- id: npm-cache
+  name: Cache do npm
+  category: cache
+  paths: ["{Home}/.npm/_cacache"]
+  advice:
+    - risk: seguro
+      text: Rode npm cache clean --force. Os pacotes são baixados de novo quando preciso.
+
+- id: yarn-cache
+  name: Cache do Yarn
+  category: cache
+  paths: ["{Home}/.cache/yarn", "{Home}/.yarn/berry/cache", "{Home}/Library/Caches/Yarn"]
+  advice:
+    - risk: seguro
+      text: Rode yarn cache clean.
+
+- id: pnpm-store
+  name: Pacotes do pnpm
+  category: cache
+  paths: ["{Home}/.local/share/pnpm/store", "{Home}/AppData/Local/pnpm/store", "{Home}/Library/pnpm/store"]
+  advice:
+    - risk: seguro
+      text: Rode pnpm store prune para tirar os pacotes que nenhum projeto usa.
+
+- id: go-modcache
+  name: Módulos baixados do Go
+  category: cache
+  paths: ["{Home}/go/pkg/mod"]
+  advice:
+    - risk: seguro
+      text: Rode go clean -modcache. Os módulos são baixados de novo no próximo build.
+
+- id: go-buildcache
+  name: Cache de compilação do Go
+  category: cache
+  paths: ["{Home}/.cache/go-build", "{Home}/Library/Caches/go-build"]
+  advice:
+    - risk: seguro
+      text: Rode go clean -cache. O próximo build fica um pouco mais lento.
+
+- id: cargo-cache
+  name: Cache do Cargo (Rust)
+  category: cache
+  paths: ["{Home}/.cargo/registry", "{Home}/.cargo/git"]
+  advice:
+    - risk: seguro
+      text: >-
+        Pode apagar ~/.cargo/registry/cache e ~/.cargo/git/checkouts; o Cargo baixa de
+        novo o que precisar.
+
+- id: rustup-toolchains
+  name: Toolchains do Rust (rustup)
+  category: desenvolvimento
+  paths: ["{Home}/.rustup/toolchains"]
+  advice:
+    - risk: baixo
+      text: >-
+        Veja as instaladas com rustup toolchain list e remova as que não usa com
+        rustup toolchain uninstall <versão>.
+
+- id: gradle-cache
+  name: Cache do Gradle
+  category: cache
+  paths: ["{Home}/.gradle/caches"]
+  advice:
+    - risk: seguro
+      text: >-
+        Com o Gradle parado (gradle --stop), apague esta pasta. Tudo é baixado de novo
+        no próximo build.
+
+- id: maven-repository
+  name: Repositório local do Maven
+  category: cache
+  paths: ["{Home}/.m2/repository"]
+  advice:
+    - risk: seguro
+      text: Pode apagar; o Maven baixa de novo as dependências no próximo build.
+
+- id: nuget-packages
+  name: Pacotes do NuGet
+  category: cache
+  paths: ["{Home}/.nuget/packages"]
+  advice:
+    - risk: seguro
+      text: Rode dotnet nuget locals all --clear.
+
+- id: conda-pkgs
+  name: Pacotes baixados do Conda
+  category: cache
+  paths: ["{Home}/miniconda3/pkgs", "{Home}/anaconda3/pkgs", "{Home}/miniforge3/pkgs"]
+  advice:
+    - risk: seguro
+      text: Rode conda clean --all.
+
+- id: huggingface
+  name: Modelos de IA (Hugging Face)
+  category: ia
+  paths: ["{Home}/.cache/huggingface"]
+  advice:
+    - risk: medio
+      text: >-
+        Liste os modelos com hf cache scan e remova os que não usa com hf cache delete
+        (em versões antigas: huggingface-cli scan-cache e delete-cache).
+
+- id: ollama
+  name: Modelos de IA (Ollama)
+  category: ia
+  paths: ["{Home}/.ollama/models"]
+  advice:
+    - risk: medio
+      text: Veja os modelos com ollama list e remova os que não usa com ollama rm <modelo>.
+
+- id: lm-studio
+  name: Modelos de IA (LM Studio)
+  category: ia
+  paths: ["{Home}/.lmstudio/models", "{Home}/.cache/lm-studio/models"]
+  advice:
+    - risk: medio
+      text: Remova os modelos que não usa pelo LM Studio (aba My Models).
+
+- id: android-emulators
+  name: Emuladores Android (AVD)
+  category: desenvolvimento
+  paths: ["{Home}/.android/avd"]
+  advice:
+    - risk: baixo
+      text: "Android Studio → Device Manager: apague os emuladores que não usa."
+
+- id: vscode-extensions
+  name: Extensões do VS Code
+  category: desenvolvimento
+  paths: ["{Home}/.vscode/extensions"]
+
+- id: codex
+  name: OpenAI Codex
+  category: desenvolvimento
+  paths: ["{Home}/.codex", "{Home}/.cache/codex-runtimes", "{Home}/AppData/Local/OpenAI/Codex"]

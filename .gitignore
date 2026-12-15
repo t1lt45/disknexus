@@ -1,0 +1,9 @@
+# Executáveis gerados
+/disknexus
+/disknexus.exe
+/dist/
+
+# Relatórios gerados ao testar (podem conter caminhos e nomes pessoais)
+relatorio*.md
+relatorio*.json
+relatorio*.txt

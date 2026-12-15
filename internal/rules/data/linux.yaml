@@ -1,0 +1,288 @@
+# Regras do Linux (desktop e servidor). O formato está explicado no CONTRIBUTING.md.
+#
+# Marcador {Home}: /home/* e /root. Outros caminhos começam com /.
+
+# ── Pastas que só agrupam outras ──
+
+- id: linux-agrupadoras
+  container: true
+  paths:
+    - "/var"
+    - "/var/lib"
+    - "/var/cache"
+    - "/opt"
+    - "/home"
+    - "{Home}"
+    - "{Home}/.local"
+    - "{Home}/.local/share"
+    - "{Home}/.config"
+
+# ── Sistema ──
+
+- id: linux-usr
+  name: Programas e bibliotecas do sistema (/usr)
+  category: sistema
+  paths: ["/usr"]
+  advice:
+    - risk: baixo
+      text: >-
+        Remova pacotes que não usa pelo gerenciador de pacotes e depois as dependências
+        que sobraram: sudo apt autoremove --purge (Debian/Ubuntu), sudo dnf autoremove
+        (Fedora/RHEL) ou sudo pacman -Rns $(pacman -Qdtq) (Arch).
+
+- id: linux-kernel-modules
+  name: Módulos dos kernels instalados
+  category: sistema
+  paths: ["/usr/lib/modules", "/lib/modules"]
+
+- id: linux-boot
+  name: Kernels e inicialização (/boot)
+  category: sistema
+  paths: ["/boot"]
+  advice:
+    - risk: baixo
+      text: >-
+        Kernels antigos: sudo apt autoremove --purge (Debian/Ubuntu) ou
+        sudo dnf remove --oldinstallonly (Fedora/RHEL). Mantenha sempre o kernel em uso
+        e um anterior.
+
+- id: linux-swapfile
+  name: Arquivo de swap
+  category: sistema
+  paths: ["/swapfile", "/swap.img", "/swap/swapfile"]
+  advice:
+    - risk: evite
+      text: >-
+        Reduza só se souber o que está fazendo (swapoff, recriar menor e ajustar o
+        /etc/fstab). Sem swap suficiente, o sistema pode matar programas quando a
+        memória enche.
+
+- id: linux-logs
+  name: Logs do sistema (/var/log)
+  category: logs
+  paths: ["/var/log"]
+  advice:
+    - risk: baixo
+      text: >-
+        Veja o que mais ocupa com sudo du -sh /var/log/*. Logs antigos (.gz, .1, .2)
+        podem ser apagados; o logrotate cuida da rotação. Em servidores, confira antes
+        se a sua política exige guardar os logs.
+
+- id: linux-journal
+  name: Diário do systemd (journald)
+  category: logs
+  paths: ["/var/log/journal"]
+  advice:
+    - risk: baixo
+      text: >-
+        Rode sudo journalctl --vacuum-size=500M (ou --vacuum-time=2weeks). Para limitar
+        sempre, defina SystemMaxUse= em /etc/systemd/journald.conf.
+
+- id: linux-crash
+  name: Relatórios de travamento (/var/crash)
+  category: logs
+  paths: ["/var/crash"]
+  advice:
+    - risk: seguro
+      text: Só servem para investigar travamentos antigos; o conteúdo pode ser apagado.
+
+- id: linux-tmp
+  name: Temporários (/tmp e /var/tmp)
+  category: cache
+  paths: ["/tmp", "/var/tmp"]
+  advice:
+    - risk: baixo
+      text: >-
+        /tmp costuma ser limpo ao reiniciar. Em /var/tmp, apague só arquivos antigos:
+        programas em execução podem estar usando os recentes.
+
+- id: apt-cache
+  name: Pacotes baixados pelo APT
+  category: cache
+  paths: ["/var/cache/apt"]
+  advice:
+    - risk: seguro
+      text: Rode sudo apt clean.
+
+- id: dnf-cache
+  name: Pacotes baixados pelo DNF/YUM
+  category: cache
+  paths: ["/var/cache/dnf", "/var/cache/yum"]
+  advice:
+    - risk: seguro
+      text: Rode sudo dnf clean all.
+
+- id: pacman-cache
+  name: Pacotes baixados pelo pacman
+  category: cache
+  paths: ["/var/cache/pacman/pkg"]
+  advice:
+    - risk: seguro
+      text: >-
+        Rode sudo paccache -rk2 (pacote pacman-contrib) para manter só as duas últimas
+        versões de cada pacote.
+
+- id: snap
+  name: Snaps
+  category: aplicativos
+  paths: ["/var/lib/snapd", "{Home}/snap"]
+  advice:
+    - risk: baixo
+      text: >-
+        O Snap guarda revisões antigas de cada pacote. Limite com
+        sudo snap set system refresh.retain=2 e remova as revisões marcadas como
+        "disabled" em snap list --all com sudo snap remove <nome> --revision=<rev>.
+
+- id: flatpak
+  name: Flatpak
+  category: aplicativos
+  paths: ["/var/lib/flatpak", "{Home}/.local/share/flatpak"]
+  advice:
+    - risk: seguro
+      text: Rode flatpak uninstall --unused para remover runtimes que nenhum app usa.
+
+- id: docker
+  name: Docker (imagens, contêineres e volumes)
+  category: virtualizacao
+  paths: ["/var/lib/docker"]
+  advice:
+    - risk: medio
+      text: >-
+        Veja o que ocupa espaço com docker system df. O comando docker system prune
+        apaga contêineres parados, redes e imagens sem uso; com --volumes apaga também
+        volumes, e os dados deles se perdem.
+
+- id: podman
+  name: Podman (imagens e contêineres)
+  category: virtualizacao
+  paths: ["/var/lib/containers", "{Home}/.local/share/containers"]
+  advice:
+    - risk: medio
+      text: >-
+        Veja o que ocupa espaço com podman system df e limpe o que não usa com
+        podman system prune (com --volumes, os volumes e seus dados também se perdem).
+
+- id: libvirt-images
+  name: Discos de máquinas virtuais (libvirt/KVM)
+  category: virtualizacao
+  paths: ["/var/lib/libvirt/images"]
+  advice:
+    - risk: alto
+      text: >-
+        Apague só discos de máquinas que você não usa, pelo virt-manager ou com
+        virsh undefine <vm> --remove-all-storage.
+
+- id: databases
+  name: Bancos de dados
+  category: servidores
+  paths: ["/var/lib/mysql", "/var/lib/postgresql", "/var/lib/pgsql", "/var/lib/mongodb", "/var/lib/redis"]
+  advice:
+    - risk: evite
+      text: >-
+        Nunca apague arquivos de banco diretamente. Use as ferramentas do próprio banco:
+        backup, remoção das bases que não usa e manutenção (VACUUM no PostgreSQL,
+        OPTIMIZE TABLE no MySQL).
+
+- id: web-root
+  name: Sites e aplicações web (/var/www)
+  category: servidores
+  paths: ["/var/www"]
+
+# ── Usuário ──
+
+- id: linux-trash
+  name: Lixeira
+  category: lixeira
+  paths: ["{Home}/.local/share/Trash"]
+  advice:
+    - risk: medio
+      text: >-
+        Esvazie a Lixeira pelo gerenciador de arquivos ou com gio trash --empty. Depois
+        disso os arquivos não podem mais ser recuperados.
+
+- id: steam-linux
+  name: Steam
+  category: jogos
+  paths:
+    - "{Home}/.local/share/Steam"
+    - "{Home}/.steam/debian-installation"
+    - "{Home}/.var/app/com.valvesoftware.Steam"
+  details: ["steamapps/common/*", "steamapps/workshop/content/*"]
+  advice:
+    - risk: medio
+      text: >-
+        Desinstale os jogos que não joga (Biblioteca → botão direito → Gerenciar →
+        Desinstalar) ou mova para outro disco em Configurações → Armazenamento.
+
+- id: firefox-linux
+  name: Mozilla Firefox
+  category: navegadores
+  paths: ["{Home}/.mozilla/firefox", "{Home}/snap/firefox"]
+  details: ["*/*"]
+
+- id: chrome-linux
+  name: Google Chrome / Chromium
+  category: navegadores
+  paths: ["{Home}/.config/google-chrome", "{Home}/.config/chromium"]
+  details: ["*"]
+
+- id: brave-linux
+  name: Brave
+  category: navegadores
+  paths: ["{Home}/.config/BraveSoftware"]
+
+- id: browser-cache-linux
+  name: Cache dos navegadores
+  category: cache
+  paths:
+    - "{Home}/.cache/mozilla/firefox"
+    - "{Home}/.cache/google-chrome"
+    - "{Home}/.cache/chromium"
+    - "{Home}/.cache/BraveSoftware"
+  advice:
+    - risk: seguro
+      text: >-
+        No navegador, Ctrl+Shift+Del → marque só o cache (imagens e arquivos em cache)
+        → limpar. Logins e histórico continuam.
+
+- id: vscode-server
+  name: VS Code Server (acesso remoto)
+  category: desenvolvimento
+  paths: ["{Home}/.vscode-server"]
+
+- id: downloads-linux
+  name: Downloads
+  category: usuario
+  paths: ["{Home}/Downloads"]
+  advice:
+    - risk: medio
+      text: >-
+        Costuma acumular instaladores e arquivos que você já usou. Revise e apague o
+        que não precisa mais.
+
+- id: documents-linux
+  name: Documentos
+  category: usuario
+  paths: ["{Home}/Documents", "{Home}/Documentos"]
+
+- id: desktop-linux
+  name: Área de Trabalho
+  category: usuario
+  paths: ["{Home}/Desktop", "{Home}/Área de trabalho", "{Home}/Área de Trabalho"]
+
+- id: media-linux
+  name: Fotos, vídeos e músicas
+  category: usuario
+  paths:
+    - "{Home}/Pictures"
+    - "{Home}/Imagens"
+    - "{Home}/Videos"
+    - "{Home}/Vídeos"
+    - "{Home}/Music"
+    - "{Home}/Músicas"
+    - "{Home}/Música"
+  advice:
+    - risk: alto
+      text: >-
+        São arquivos pessoais. Se precisar de espaço, mova para outro disco ou para a
+        nuvem; não apague sem ter um backup.

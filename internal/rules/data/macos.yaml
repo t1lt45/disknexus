@@ -1,0 +1,199 @@
+# Regras do macOS (experimental: ainda não testadas em um Mac de verdade).
+# O formato está explicado no CONTRIBUTING.md. Marcador {Home}: /Users/*.
+
+- id: mac-agrupadoras
+  container: true
+  paths:
+    - "/Users"
+    - "{Home}"
+    - "{Home}/Library"
+    - "{Home}/Library/Application Support"
+    - "{Home}/Library/Containers"
+    - "{Home}/Library/Group Containers"
+    - "/Library"
+    - "/Applications"
+    - "/private"
+    - "/private/var"
+
+- id: mac-system
+  name: Sistema macOS (/System)
+  category: sistema
+  paths: ["/System"]
+  advice:
+    - risk: evite
+      text: Volume do sistema protegido pelo macOS; não é possível nem recomendado mexer.
+
+- id: mac-vm
+  name: Memória virtual e hibernação (swap e sleepimage)
+  category: sistema
+  paths: ["/private/var/vm"]
+  advice:
+    - risk: evite
+      text: Gerenciado pelo macOS; reiniciar o Mac costuma reduzir o swap.
+
+- id: mac-private-folders
+  name: Temporários e caches do sistema
+  category: cache
+  paths: ["/private/var/folders"]
+  advice:
+    - risk: baixo
+      text: Reiniciar o Mac limpa boa parte. Não apague à mão com o sistema em uso.
+
+- id: mac-caches
+  name: Caches de aplicativos (Library/Caches)
+  category: cache
+  paths: ["{Home}/Library/Caches", "/Library/Caches"]
+  advice:
+    - risk: baixo
+      text: >-
+        Com os aplicativos fechados, as subpastas podem ser apagadas; alguns apps ficam
+        mais lentos até recriar o cache.
+
+- id: homebrew-cache
+  name: Downloads do Homebrew
+  category: cache
+  paths: ["{Home}/Library/Caches/Homebrew"]
+  advice:
+    - risk: seguro
+      text: Rode brew cleanup --prune=all.
+
+- id: homebrew
+  name: Homebrew
+  category: desenvolvimento
+  paths: ["/opt/homebrew", "/usr/local/Cellar"]
+  advice:
+    - risk: baixo
+      text: Rode brew autoremove e desinstale com brew uninstall o que não usa.
+
+- id: xcode
+  name: Xcode
+  category: desenvolvimento
+  paths: ["/Applications/Xcode.app"]
+
+- id: xcode-derived-data
+  name: DerivedData do Xcode
+  category: cache
+  paths: ["{Home}/Library/Developer/Xcode/DerivedData"]
+  advice:
+    - risk: seguro
+      text: Pode apagar com o Xcode fechado; é recriado no próximo build.
+
+- id: xcode-device-support
+  name: Suporte a versões de iOS (Xcode)
+  category: cache
+  paths: ["{Home}/Library/Developer/Xcode/iOS DeviceSupport"]
+  advice:
+    - risk: seguro
+      text: Apague as versões antigas; o Xcode recria quando um aparelho for conectado.
+
+- id: xcode-simulators
+  name: Simuladores do Xcode
+  category: desenvolvimento
+  paths: ["{Home}/Library/Developer/CoreSimulator"]
+  advice:
+    - risk: baixo
+      text: Rode xcrun simctl delete unavailable para remover simuladores sem uso.
+
+- id: docker-mac
+  name: Docker Desktop
+  category: virtualizacao
+  paths: ["{Home}/Library/Containers/com.docker.docker", "{Home}/Library/Group Containers/group.com.docker"]
+  advice:
+    - risk: medio
+      text: >-
+        Veja o que ocupa espaço com docker system df. O comando docker system prune
+        apaga contêineres parados, redes e imagens sem uso; com --volumes apaga também
+        volumes, e os dados deles se perdem.
+
+- id: mac-trash
+  name: Lixeira
+  category: lixeira
+  paths: ["{Home}/.Trash"]
+  advice:
+    - risk: medio
+      text: >-
+        Finder → Esvaziar Lixeira. Depois disso os arquivos não podem mais ser
+        recuperados.
+
+- id: icloud-drive
+  name: iCloud Drive
+  category: nuvem
+  paths: ["{Home}/Library/Mobile Documents"]
+  advice:
+    - risk: baixo
+      text: >-
+        Ajustes do Sistema → seu nome → iCloud → ative "Otimizar o Armazenamento do Mac"
+        para manter só na nuvem os arquivos pouco usados.
+
+- id: ios-backups
+  name: Backups de iPhone e iPad
+  category: usuario
+  paths: ["{Home}/Library/Application Support/MobileSync/Backup"]
+  advice:
+    - risk: alto
+      text: "Finder → seu aparelho → Gerenciar Backups: apague os backups antigos que não precisa."
+
+- id: mac-messages
+  name: Mensagens (iMessage)
+  category: comunicacao
+  paths: ["{Home}/Library/Messages"]
+  advice:
+    - risk: alto
+      text: >-
+        Mensagens → Ajustes → Geral → Manter mensagens: escolha 1 ano ou 30 dias. As
+        mensagens mais antigas são apagadas deste Mac.
+
+- id: steam-mac
+  name: Steam
+  category: jogos
+  paths: ["{Home}/Library/Application Support/Steam"]
+  details: ["steamapps/common/*"]
+
+- id: chrome-mac
+  name: Google Chrome
+  category: navegadores
+  paths: ["{Home}/Library/Application Support/Google/Chrome", "/Applications/Google Chrome.app"]
+  details: ["*"]
+
+- id: browser-cache-mac
+  name: Cache dos navegadores
+  category: cache
+  paths:
+    - "{Home}/Library/Caches/Google/Chrome"
+    - "{Home}/Library/Caches/Firefox"
+    - "{Home}/Library/Caches/BraveSoftware"
+  advice:
+    - risk: seguro
+      text: >-
+        No navegador, Cmd+Shift+Delete (Chrome e Brave) ou Ajustes → Privacidade
+        (Firefox) → limpe só o cache. Logins e histórico continuam.
+
+- id: firefox-mac
+  name: Mozilla Firefox
+  category: navegadores
+  paths: ["{Home}/Library/Application Support/Firefox", "/Applications/Firefox.app"]
+
+- id: photos-library
+  name: Biblioteca do Fotos
+  category: usuario
+  paths: ["{Home}/Pictures/Photos Library.photoslibrary"]
+  advice:
+    - risk: alto
+      text: >-
+        Com Fotos do iCloud ativado, use Fotos → Ajustes → iCloud → "Otimizar o
+        Armazenamento do Mac" em vez de apagar.
+
+- id: downloads-mac
+  name: Downloads
+  category: usuario
+  paths: ["{Home}/Downloads"]
+  advice:
+    - risk: medio
+      text: >-
+        Costuma acumular instaladores (.dmg, .pkg) e arquivos que você já usou. Revise e
+        apague o que não precisa mais.
+
+- id: documents-mac
+  name: Documentos e Mesa
+  category: usuario
+  paths: ["{Home}/Documents", "{Home}/Desktop"]
