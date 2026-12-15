@@ -9,41 +9,34 @@ relatório e as orientações, e **quem decide e executa é você**.
 Funciona no **Windows** (desktop e servidor) e no **Linux** (desktop e servidor).
 O suporte a **macOS** é experimental.
 
-## Exemplo
+![Relatório do DiskNexus no disco C: de um Windows](docs/exemplo.png)
 
-```text
-DiskNexus 0.1.0 · relatório de armazenamento
-Somente leitura: nenhum arquivo foi alterado.
+*Exemplo do relatório (`disknexus -anonymize -top 6 C:\`). Os nomes de jogos,
+pastas e arquivos são fictícios; o formato e as orientações são os que a
+ferramenta gera.*
 
-Local analisado   C:\
-Disco             475,8 GB no total · 410,8 GB usados (86%) · 65,1 GB livres
-Varredura         412,0 GB em 662.100 arquivos e 118.992 pastas · 16s
+## Por que existe
 
-O QUE MAIS OCUPA ESPAÇO (do maior para o menor)
+O disco do meu computador estava quase cheio, e o Windows não deixava claro o
+que estava ocupando o espaço. A tela de armazenamento das Configurações mostra
+categorias genéricas ("Aplicativos", "Outros", "Arquivos temporários"), mas não
+diz que um único jogo ocupa 140 GB, que o cache de shaders da placa de vídeo
+passou de 8 GB ou que o navegador baixou um modelo de IA de 4 GB sem avisar.
 
-   #    Tamanho     %   Item
-   1   221,0 GB   54%   Steam · Jogos
-                        C:\Program Files (x86)\Steam
-                        ├─ Path of Exile 2                    143,7 GB
-                        ├─ Counter-Strike Global Offensive     66,8 GB
-                        └─ Workshop da Steam (mods e mapas)     6,9 GB
-   2    50,6 GB   12%   Riot Games · Jogos
-   …
+Já existem boas ferramentas que mostram o tamanho das pastas, como WinDirStat,
+WizTree e TreeSize no Windows ou ncdu e gdu no Linux. O DiskNexus vai um passo
+além:
 
-RESUMO POR CATEGORIA
-
-  Jogos                          272,8 GB   66%  ████████████████████
-  Sistema operacional             63,5 GB   15%  █████
-  …
-
-COMO LIBERAR ESPAÇO
-Você decide o que fazer. O DiskNexus só orienta; ele nunca apaga nada.
-
-▸ SEGURO · é recriado automaticamente; nada importante se perde
-     8,3 GB  Cache de shaders (NVIDIA)
-             C:\Users\<usuario>\AppData\Local\NVIDIA\DXCache
-             Com os jogos fechados, apague o conteúdo destas pastas. …
-```
+- **Diz o que é cada coisa.** Em vez de só `C:\ProgramData\NVIDIA Corporation`,
+  mostra "NVIDIA (drivers e NVIDIA App)", agrupa as pastas espalhadas de um
+  mesmo programa e classifica por categoria.
+- **Diz o que fazer.** Para cada item reconhecido, explica como liberar espaço
+  pelo caminho certo (pelo próprio programa ou pelo sistema), com o nível de
+  risco, e avisa o que nunca deve ser apagado à mão.
+- **Funciona igual em vários sistemas.** O mesmo executável e o mesmo relatório
+  no Windows, no Linux, em desktops e em servidores sem interface gráfica, com
+  saída em texto, Markdown ou JSON.
+- **Não decide por você.** Ele só lê e orienta; nenhum arquivo é apagado.
 
 ## Como usar
 
@@ -129,12 +122,35 @@ Para reportar uma falha de segurança, siga o [SECURITY.md](SECURITY.md).
 
 ## Próximos passos
 
+**Armazenamento**
+
 - Interface interativa no terminal para navegar pelas pastas.
 - Relatório em HTML.
 - Comparar duas varreduras e mostrar o que cresceu.
 - Textos em inglês.
 - Testes em macOS.
 - Limpeza assistida, opcional e sempre com a confirmação do usuário.
+
+**Triagem de segurança do computador (em estudo)**
+
+Um disco que enche sem explicação às vezes é sintoma de algo pior. A ideia é
+um segundo modo de relatório que ajude a perceber programas que estão rodando
+ou instalados sem que o usuário saiba:
+
+- programas que iniciam sozinhos com o sistema (inicialização, tarefas
+  agendadas, serviços que não são do sistema), perguntando se você os
+  reconhece;
+- executáveis em pastas muito usadas por ataques (temporários, `AppData`,
+  `ProgramData`, pastas públicas);
+- processos rodando a partir de locais incomuns ou sem assinatura digital;
+- extensões de navegador instaladas;
+- um mapa de exposição: onde ficam no computador os dados que ladrões de
+  informação procuram (cookies e senhas de navegador, carteiras de criptomoeda,
+  chaves de API), mostrando só **onde** estão, nunca o conteúdo.
+
+Seguirá os mesmos princípios: só leitura, sem rede, e nenhuma ação sem a
+decisão do usuário. Não substitui um antivírus; é uma ferramenta de
+visibilidade.
 
 ## Licença
 
